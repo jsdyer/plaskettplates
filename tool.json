@@ -1,16 +1,30 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "plaskettplates",
+  "title": "Plaskett Plates",
+  "description": "Find the rhythm of Plaskett’s Star with photographic plates from Victoria, BC. Change the orbital period and compare hydrogen and helium velocities.",
+  "category": "field-kit",
+  "tags": [
+    "astronomy",
+    "Canadian observatories",
+    "Victoria",
+    "Dominion Astrophysical Observatory",
+    "HD 47129",
+    "V640 Monocerotis",
+    "spectroscopic binary",
+    "radial velocity",
+    "orbital phase",
+    "photographic plates",
+    "Doppler shift",
+    "helium",
+    "hydrogen"
+  ],
+  "icon": "telescope",
+  "url": "/plaskettplates/",
+  "source": "https://github.com/jsdyer/plaskettplates",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "reference",
+    "detail": "T. J. Davidge’s 2025 study of Plaskett’s Star supplies plate dates and line velocities from 1921 to 1939."
   }
 }

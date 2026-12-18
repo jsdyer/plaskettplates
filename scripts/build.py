@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build a browser tool using Python's standard library; no network required."""
+import csv
 from html import escape
 import json
 from pathlib import Path
@@ -72,7 +73,26 @@ def is_coolcode(tool):
             and tool["source"].rstrip("/") == f"https://github.com/jsdyer/{slug}")
 
 
-def render_page(page, tool, asset_prefix):
+def plate_metadata(root, tool):
+    """Use the actual download for temporal coverage and record count."""
+    with (root / 'web/plates.csv').open(encoding='utf-8', newline='') as fd:
+        rows = list(csv.DictReader(fd))
+    if not rows:
+        raise ValueError('Empty plate table')
+    url = "https://coolcode.ca" + tool["url"]
+    return {
+        "@type": "Dataset", "@id": url + "#plates",
+        "name": "Plaskett’s Star photographic plate measurements",
+        "description": f"Published phase and helium and hydrogen radial velocities in km/s from {len(rows)} observations at the Dominion Astrophysical Observatory.",
+        "temporalCoverage": rows[0]["date"] + "/" + rows[-1]["date"],
+        "creator": {"@type": "Person", "name": "T. J. Davidge"},
+        "isBasedOn": "https://doi.org/10.3847/1538-3881/ad9389",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "distribution": {"@type":"DataDownload", "contentUrl":url+"plates.csv", "encodingFormat":"text/csv"},
+    }
+
+
+def render_page(page, tool, asset_prefix, datasets=()):
     page = page.replace("{{ASSET_PREFIX}}", asset_prefix)
     for token, key in {"TITLE": "title", "DESCRIPTION": "description", "TOOL_ID": "id", "SOURCE_URL": "source"}.items():
         placeholder = "{{" + token + "}}"
@@ -93,7 +113,7 @@ def render_page(page, tool, asset_prefix):
         page = page.replace(placeholder, markup if on_coolcode else "")
     if re.search(r"\{\{[A-Z_]+\}\}", page):
         raise ValueError("Unresolved template placeholder in web/index.html")
-    return add_search_metadata(page, tool)
+    return add_search_metadata(page, tool, category="EducationalApplication", datasets=datasets)
 
 
 def build(root=ROOT):
@@ -115,7 +135,8 @@ def build(root=ROOT):
         if common and marker not in page:
             raise ValueError("Add the common-use-links marker to the main page")
         page = page.replace(marker, f'<nav aria-label="Common uses">{links}</nav>' if common else "")
-        index.write_text(render_page(page, tool, "./"), encoding="utf-8")
+        dataset = [plate_metadata(root, tool)] if is_coolcode(tool) and tool['id'] == 'plaskettplates' else []
+        index.write_text(render_page(page, tool, "./", dataset), encoding="utf-8")
         for entry in common:
             directory = stage / entry["slug"]
             if directory.exists():

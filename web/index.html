@@ -1,40 +1,127 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="cobalt">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
+  <meta name="referrer" content="no-referrer">
+  <title>Explore Plaskett’s Star and its binary orbit · CoolCode</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
+  <a class="skip" href="#main">Skip to the experiment</a>
+  <header><a href="https://coolcode.ca/">← CoolCode.ca</a>
+    <nav aria-label="On this page"><a href="#plates">All plates</a><a href="#method">How it works</a><a href="#sources">Sources</a></nav>
+  </header>
   <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
+    <div class="intro">
+      <div>
+        <h1>{{TITLE}}</h1>
+        <p>{{DESCRIPTION}}</p>
+        {{COMMITMENTS}}
       </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
-    </section>
+      <svg class="binary" viewBox="0 0 300 138" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="light"><stop stop-color="#fff"/><stop offset=".45" stop-color="#9adfff" stop-opacity=".58"/><stop offset="1" stop-color="#4281ff" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gold"><stop stop-color="#fff"/><stop offset=".4" stop-color="#ffbc75" stop-opacity=".65"/><stop offset="1" stop-color="#ff9b4f" stop-opacity="0"/></radialGradient>
+        </defs>
+        <g transform="rotate(-17 150 68)" stroke="#81abda"><ellipse cx="150" cy="68" rx="131" ry="42"/><ellipse cx="150" cy="68" rx="97" ry="31" stroke-dasharray="3 4"/></g>
+        <circle cx="83" cy="110" r="56" fill="url(#light)"/><circle cx="83" cy="110" r="11" fill="#d6f4ff"/>
+        <circle cx="240" cy="12" r="34" fill="url(#gold)"/><circle cx="240" cy="12" r="7" fill="#ffdfa4"/>
+        <path stroke="#eaf3ff" d="M83 75v70M48 110h70M240 -6v36M222 12h36M21 28v11M16 33h10M266 101v9M262 105h8"/>
+        <path stroke="#90b4de" stroke-linecap="round" stroke-width="2.6" d="M34 62h0M80 16h0M61 36h0M196 8h0M142 19h0M290 53h0M212 101h0M145 120h0M241 114h0M176 132h0M278 80h0"/>
+      </svg>
+    </div>
     <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
+    <noscript>Enable JavaScript to change the period, or <a href="./plates.csv">download the plate table</a>.</noscript>
+    <p id="warning" role="alert" hidden>Plate data could not be read. Reload the page or <a href="./plates.csv">open the CSV</a>.</p>
+    <div class="lab" id="lab" hidden>
+      <section class="panel field" aria-labelledby="chart-title">
+        <div class="top"><h2 id="chart-title">Find the orbital period</h2><span class="label" id="coverage"></span></div>
+        <div class="segments" role="group" aria-label="Horizontal axis">
+          <button data-view="trial">Trial period</button><button data-view="published">Published phases</button><button data-view="time">Timeline</button>
+        </div>
+        <div id="controls">
+          <div class="period"><label for="period">One orbit in days</label>
+            <div class="adjust"><button id="less" aria-label="Subtract 0.001 day">−</button><input id="period" inputmode="decimal" autocomplete="off" maxlength="8" aria-describedby="period-error"><button id="more" aria-label="Add 0.001 day">+</button></div>
+          </div>
+          <div id="period-error" role="alert" hidden></div>
+          <div class="ruler"><span id="min"></span><input aria-label="Trial period in days" id="slider" type="range"><span id="max"></span></div>
+          <div class="hints"><span>Try a closer guess</span><div id="hints"></div></div>
+        </div>
+        <p class="view-note" id="note" hidden></p>
+        <div class="chart-options"><label><span class="sr">Spectral line</span><select id="line"></select></label>
+          <div class="legend"><span class="early">●</span> 1921–22 <span class="late">◆</span> 1936–39</div>
+        </div>
+        <svg id="chart" role="img" aria-labelledby="chart-description"></svg>
+        <p id="chart-description" class="sr"></p>
+        <p id="active"></p>
+        <p id="result"></p>
+        <p class="small">Choose a point or use the plate selector. See <a href="#plates">all measurements</a> for overlapping points.</p>
+      </section>
+      <section id="inspector" class="panel plate" aria-labelledby="plate-title">
+        <div class="top"><h2 id="plate-title">Inspect a plate</h2><span id="position" class="label"></span></div>
+        <div class="adjust">
+          <button id="prev" aria-label="Previous plate">←</button>
+          <select id="selected" aria-label="Plate and date"></select>
+          <button id="next" aria-label="Next plate">→</button>
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          <p class="label" id="which"></p>
+          <div class="reading"><strong id="velocity"></strong> km/s</div>
+          <p id="direction"></p>
+        </div>
+        <div class="spectrum" aria-hidden="true"><i></i><b id="mark"></b></div>
+        <div class="ends"><span>−250</span><span>0</span><span>+250</span></div>
+        <p class="small">Illustrated Doppler shift in km/s. The dark line moves with the measured velocity. The dashed line marks zero.</p>
+        <dl>
+          <div><dt>Trial phase</dt><dd id="trial"></dd></div>
+          <div><dt>Published phase</dt><dd id="paper"></dd></div>
+          <div><dt>Helium · He I</dt><dd id="he"></dd></div>
+          <div><dt>Hydrogen · Hγ</dt><dd id="h"></dd></div>
+          <div><dt>HJD − 2,400,000</dt><dd id="time"></dd></div>
+        </dl>
+        <p class="small" id="caution"></p>
+        <p class="small"><a id="row-link" href="#plates">Plate row</a> · <a href="https://nrc-publications.canada.ca/eng/view/ft/?id=a38f0dcb-b0fd-45cd-a3f8-34470ec1a8f2#page=23">Davidge, Table A2 ↗</a></p>
+        <div class="actions"><button id="copy">Copy link</button><a id="permalink">Open view</a><button id="reset">Reset</button></div>
+        <p role="status" id="status"></p>
+      </section>
+    </div>
+    <section class="experiments" id="experiments" hidden aria-labelledby="questions">
+      <h2 id="questions">Three things to try</h2>
+      <div class="questions">
+        <article><b>Eight days in March 1922</b><p>Plate 7282 gives +200.8 km/s in helium. Choose the next plate, 7301. What changed in just 7.946 days?</p><button data-demo="march">Start on 10 March</button></article>
+        <article><b>Two lines, one exposure</b><p>In plate 7213, hydrogen gives +93.2 km/s. Switch to helium. The difference exceeds 100 km/s on the very same plate.</p><button data-demo="gas">Compare the lines</button></article>
+        <article><b>A tiny error, 17 years later</b><p>Start at 14.4 days on the last plate. Try 14.39625 days. Watch the highlighted point and compare it with the published phase.</p><button data-demo="last">Try the last plate</button></article>
+      </div>
+    </section>
+    <details class="panel ledger" id="plates">
+      <summary>All plates and measured velocities</summary>
+      <p>Dates from Table 1. Select a plate number to inspect it. Both velocities refer to the brighter component. The paper estimates uncertainties of ±10 km/s.</p>
+      <div class="scroller" tabindex="0" role="region" aria-label="Plate data, scroll horizontally for all columns">
+        <table><thead><tr><th>Plate</th><th>Date</th><th>He I<br>km/s</th><th>Hγ<br>km/s</th><th>Trial<br>phase</th><th>Published<br>phase</th><th>HJD<br>− 2,400,000</th></tr></thead><tbody id="rows"></tbody></table>
+      </div>
+      <p><a download href="./plates.csv">Download the source values as CSV</a></p>
+    </details>
+    <div class="notes">
+      <section id="method">
+        <h2>How a plate reveals motion</h2>
+        <p>Plaskett’s Star (HD 47129) is a pair of stars. On photographic plates, absorption lines shift in wavelength as a star moves towards or away from us. T. J. Davidge scanned the plates and measured velocities from the cores of the hydrogen Hγ and neutral helium 4471 Å lines.</p>
+        <p><b>Phase</b> is the fraction of one orbit completed. Phase 0 and 1 are the same point. Divide the days since the first plate by your trial period, add that plate’s published phase (0.297) and keep the fractional part. Times use the paper’s heliocentric Julian dates (HJD), corrected to the centre of the Sun.</p>
+        <p>The chart stacks many cycles into one. At a suitable period, velocities of the same sign tend to group together. The mean gap averages the shortest distance around the cycle from each trial phase to its published value. The paper used Linder et al. (2008) for those phases. Several guesses can look convincing with so few dates. Matching a reference cannot establish a unique orbit.</p>
+      </section>
+      <section id="sources">
+        <h2>Source and limits</h2>
+        <p>These observations come from the 1.8 m telescope at the Dominion Astrophysical Observatory near Victoria, BC. This selection includes every plate in Table A2. The full archive contains many more. The two lines can respond differently to conditions around the stars.</p>
+        <p>© 2024 T. J. Davidge, <a href="https://doi.org/10.3847/1538-3881/ad9389">Old Dogs, New Tricks: Re-examining Photographic Spectra of Plaskett’s Star</a>, <i>The Astronomical Journal</i> 169, 46 (2025). DOI 10.3847/1538-3881/ad9389. <a href="https://nrc-publications.canada.ca/eng/view/ft/?id=a38f0dcb-b0fd-45cd-a3f8-34470ec1a8f2#page=5">Table 1</a> and <a href="https://nrc-publications.canada.ca/eng/view/ft/?id=a38f0dcb-b0fd-45cd-a3f8-34470ec1a8f2#page=23">Table A2</a> joined by plate number, checked 18 December 2026 and adapted to CSV and interactive plots under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+        <p>Explore <a href="https://coolcode.ca/observatoryatlas/#site-dominion">the observatory in Observatory Atlas</a> or try the <a href="https://coolcode.ca/skygeometry/">Sky Geometry star wheel</a>.</p>
+      </section>
+    </div>
+    <p class="small">Calculations run in this tab. Nothing is saved by the experiment. The share link includes the public plate, period, view and line. CoolCode counts eligible visits by tool ID.</p>
   </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
+  <footer><span>By Jeffrey Dyer · <a href="{{SOURCE_URL}}">Source code and instructions ↗</a></span>{{ISSUE_LINK}}</footer>
 </body>
 </html>
